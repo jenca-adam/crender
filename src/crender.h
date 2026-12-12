@@ -45,8 +45,8 @@ typedef float cr_num;
 #define cr_NUM_INT_CAST(a, b) memcpy(&b, &a, sizeof(cr_NUM_INT_TYPE))
 #define cr_ABORT(t, fmt, ...)                                                  \
   do {                                                                         \
-    fprintf(stderr, "%s:%d [%s]" fmt "\n", __FILE__, __LINE__, t,              \
-            ##__VA_ARGS__);                                                    \
+    fprintf(stderr, "%s:%d [%s]" fmt "\n", __FILE__, __LINE__,                 \
+            t, ##__VA_ARGS__);                                                 \
     abort();                                                                   \
   } while (0)
 

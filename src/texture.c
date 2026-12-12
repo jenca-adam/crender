@@ -246,9 +246,9 @@ cr_Texture cr_Texture_bake_object_space_normal_map(cr_Texture *in,
       for (int x = minx; x <= maxx; x++) {
         cr_Vec3 bary = cr_barycentric(scaled_uvs.v0, scaled_uvs.v1,
                                       scaled_uvs.v2, x, y, bary_denom);
-        if (bary.x < -cr_EPSILON || bary.y < -cr_EPSILON ||
-            bary.z < -cr_EPSILON)
-          continue;
+        // if (bary.x < -cr_EPSILON || bary.y < -cr_EPSILON ||
+        //     bary.z < -cr_EPSILON)
+        //   continue;
         cr_Vec3 normal = cr_trinterpolate(vns, bary);
         cr_Vec3 tangent = cr_trinterpolate(vt, bary);
         tangent = cr_Vec3_normalized(cr_Vec3_sub(
@@ -312,16 +312,6 @@ cr_Texture cr_Texture_bake_object_space_normal_map(cr_Texture *in,
         world_tri.v2.z > near_plane) {                                         \
       return false;                                                            \
     }                                                                          \
-    cr_Vec3 n;                                                                 \
-    if (!CR_CFG_NO_BFCULL) { /*  known at compile time, this will get          \
-                          inlined*/                                            \
-      n = cr_Vec3_cross(cr_Vec3_sub(raw_tri.v2, raw_tri.v0),                   \
-                        cr_Vec3_sub(raw_tri.v1, raw_tri.v0));                  \
-      cr_num intensity = cr_Vec3_dot(n, ldir);                                 \
-      if (intensity <= 0) {                                                    \
-        return false;                                                          \
-      }                                                                        \
-    }                                                                          \
     cr_Vec3 ws;                                                                \
     cr_Triangle tri = cr_Triangle_transform4(raw_tri, transform, &ws);         \
     cr_num x0 = tri.v0.x, y0 = tri.v0.y;                                       \
@@ -329,6 +319,8 @@ cr_Texture cr_Texture_bake_object_space_normal_map(cr_Texture *in,
     cr_num x2 = tri.v2.x, y2 = tri.v2.y;                                       \
     cr_num bary_denom1 = ((x2 - x0) * (y1 - y0) - (x1 - x0) * (y2 - y0));      \
     if (fabs(bary_denom1) < cr_EPSILON)                                        \
+      return false;                                                            \
+    if (!CR_CFG_NO_BFCULL && bary_denom1 > 0)                                  \
       return false;                                                            \
     cr_num bary_denom = 1 / bary_denom1;                                       \
     cr_num tw = width;                                                         \
